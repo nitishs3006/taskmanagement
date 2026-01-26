@@ -1,12 +1,11 @@
 package com.bison.taskmanagementapp.dto;
 
-import com.bison.taskmanagementapp.model.UserModel;
 
 public class TaskRequestDTO {
 	
 	private String taskname;
 	private String taskdetails;
-	private UserModel userid;
+	private Long userid;
 	
 	public String getTaskname() {
 		return taskname;
@@ -20,12 +19,15 @@ public class TaskRequestDTO {
 	public void setTaskdetails(String taskdetails) {
 		this.taskdetails = taskdetails;
 	}
-	public UserModel getUserid() {
+	public Long getUserid() {
 		return userid;
 	}
-	public void setUserid(UserModel userid) {
+	public void setUserid(Long userid) {
 		this.userid = userid;
 	}
+	
+	
+	
 	
 	
 

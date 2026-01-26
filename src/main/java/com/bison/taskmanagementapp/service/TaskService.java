@@ -18,6 +18,12 @@ public class TaskService {
 	private TaskRepository trepo;
 	private UserRepository urepo;
 	
+	
+	
+	public TaskService() {
+		super();
+	}
+
 	public TaskService(TaskRepository trepo, UserRepository urepo) {
 		super();
 		this.trepo = trepo;
@@ -28,7 +34,7 @@ public class TaskService {
 		tmod.setTaskname(treq.getTaskname());
 		tmod.setTaskdetails(treq.getTaskdetails());
 		tmod.setCompleted(false);
-		UserModel user = urepo.findById(treq.getUserid());
+		UserModel user = urepo.findById(treq.getUserid()).orElseThrow(()->new RuntimeException("User Not Found"));
 		tmod.setUser(user);
 	}
 	
@@ -37,7 +43,8 @@ public class TaskService {
 		tres.setTaskname(tmod.getTaskname());
 		tres.setTaskdetails(tmod.getTaskdetails());
 		tres.setCompleted(tmod.getCompleted());
-		tres.setUserid(tmod.getUser().getUserid());
+		UserModel user = urepo.findById(tres.getUserid()).orElseThrow(()->new RuntimeException("User Not Found"));
+		tres.setUserid(user.getUserid());
 	}
 	
 	public void addTask(TaskRequestDTO treq) {

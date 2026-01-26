@@ -2,6 +2,7 @@ package com.bison.taskmanagementapp.controller;
 
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -18,12 +19,8 @@ import com.bison.taskmanagementapp.service.TaskService;
 @RestController
 public class TaskController {
 	
+	@Autowired
 	TaskService ts;
-	
-	public TaskController(TaskService ts) {
-		super();
-		this.ts = ts;
-	}
 
 	@GetMapping("/")
 	public String Home() {
@@ -55,7 +52,7 @@ public class TaskController {
 		ts.modifyStatus(id, status);
 	}
 	
-	@PatchMapping("/updatetask-status")
+	@PatchMapping("/updatetask-user")
 	public void UpdateUser(@PathVariable Long taskid, Long userid) {
 		ts.modifyUser(taskid, userid);
 	}
