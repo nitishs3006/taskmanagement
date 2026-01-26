@@ -1,0 +1,70 @@
+package com.bison.taskmanagementapp.service;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+import com.bison.taskmanagementapp.dto.TaskRequestDTO;
+import com.bison.taskmanagementapp.dto.TaskResponseDTO;
+import com.bison.taskmanagementapp.model.TaskModel;
+import com.bison.taskmanagementapp.model.UserModel;
+import com.bison.taskmanagementapp.repository.TaskRepository;
+import com.bison.taskmanagementapp.repository.UserRepository;
+
+@Service
+public class TaskService {
+	
+	private TaskRepository trepo;
+	private UserRepository urepo;
+	
+	public TaskService(TaskRepository trepo, UserRepository urepo) {
+		super();
+		this.trepo = trepo;
+		this.urepo = urepo;
+	}
+		
+	private void TREQtoTMOD(TaskRequestDTO treq, TaskModel tmod) {
+		tmod.setTaskname(treq.getTaskname());
+		tmod.setTaskdetails(treq.getTaskdetails());
+		tmod.setCompleted(false);
+		UserModel user = urepo.findById(treq.getUserid());
+		tmod.setUser(user);
+	}
+	
+	private void TMODtoTRES(TaskModel tmod, TaskResponseDTO tres) {
+		tres.setTaskid(tmod.getTaskid());
+		tres.setTaskname(tmod.getTaskname());
+		tres.setTaskdetails(tmod.getTaskdetails());
+		tres.setCompleted(tmod.getCompleted());
+		tres.setUserid(tmod.getUser().getUserid());
+	}
+	
+	public void addTask(TaskRequestDTO treq) {
+		TaskModel tmod = new TaskModel();
+		TREQtoTMOD(treq,tmod);
+		trepo.save(tmod);
+	}
+	
+	public TaskResponseDTO getTaskbyID(Long ID) {
+		TaskResponseDTO tres = new TaskResponseDTO();
+		TaskModel tmod = trepo.findById(ID).orElseThrow(()->new RuntimeException("Task Not Found"));
+		TMODtoTRES(tmod,tres);
+		return tres;
+	}
+	
+	public List<TaskResponseDTO> getAllTask(){
+		TaskResponseDTO tres = new TaskResponseDTO();
+		List<TaskResponseDTO> tresls = new ArrayList<>();
+		List<TaskModel> taskmodells = new ArrayList<>();
+		for(TaskModel tmod:taskmodells) {
+			TMODtoTRES(tmod,tres);
+			tresls.add(tres);
+		}
+		return tresls;
+	}
+	
+	
+	
+
+}
