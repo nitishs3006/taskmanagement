@@ -16,9 +16,13 @@ import com.bison.taskmanagementapp.service.TaskService;
 @RestController
 public class TaskController {
 	
-	@Autowired
 	TaskService ts;
 	
+	public TaskController(TaskService ts) {
+		super();
+		this.ts = ts;
+	}
+
 	@GetMapping("/")
 	public String Home() {
 		return "Home";
