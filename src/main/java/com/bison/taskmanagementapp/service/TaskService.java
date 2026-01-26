@@ -64,7 +64,29 @@ public class TaskService {
 		return tresls;
 	}
 	
+	public void modifyTask(Long id,TaskRequestDTO treq) {
+		TaskModel tmod = new TaskModel();
+		tmod = trepo.findById(id).orElseThrow(()->new RuntimeException("Task Not Found"));
+		TREQtoTMOD(treq,tmod);
+		trepo.save(tmod);
+	}
 	
+	public void modifyStatus(Long id,Boolean b) {
+		TaskModel tmod = new TaskModel();
+		tmod = trepo.findById(id).orElseThrow(()->new RuntimeException("Task Not Found"));
+		tmod.setCompleted(b);
+		trepo.save(tmod);
+	}
 	
+	public void modifyUser(Long taskid,Long userid) {
+		TaskModel tmod = new TaskModel();
+		tmod = trepo.findById(taskid).orElseThrow(()->new RuntimeException("Task Not Found"));
+		tmod.getUser().setUserid(userid);
+		trepo.save(tmod);
+	}
+	
+	public void remove(Long id) {
+		trepo.deleteById(id);
+	}
 
 }
