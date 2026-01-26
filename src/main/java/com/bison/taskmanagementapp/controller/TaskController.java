@@ -38,5 +38,7 @@ public class TaskController {
 	public List<TaskResponseDTO> readAllTask(){
 		return ts.getAllTask();
 	}
+	
+	
 
 }
