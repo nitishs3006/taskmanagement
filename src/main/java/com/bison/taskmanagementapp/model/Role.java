@@ -2,7 +2,7 @@ package com.bison.taskmanagementapp.model;
 
 public enum Role {
 	
-	ADMIN,
+	admin,
 	MANAGER,
 	LEAD,
 	USER,

@@ -3,6 +3,9 @@ package com.bison.taskmanagementapp.service;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.bison.taskmanagementapp.dto.TaskRequestDTO;
@@ -18,11 +21,6 @@ public class TaskService {
 	private TaskRepository trepo;
 	private UserRepository urepo;
 	
-	
-	
-	public TaskService() {
-		super();
-	}
 
 	public TaskService(TaskRepository trepo, UserRepository urepo) {
 		super();
@@ -34,8 +32,13 @@ public class TaskService {
 		tmod.setTaskname(treq.getTaskname());
 		tmod.setTaskdetails(treq.getTaskdetails());
 		tmod.setCompleted(false);
-		UserModel user = urepo.findById(treq.getUserid()).orElseThrow(()->new RuntimeException("User Not Found"));
-		tmod.setUser(user);
+		if (treq.getUserid() != null) {
+	        UserModel user = urepo.findById(treq.getUserid())
+	                              .orElseThrow(() -> new RuntimeException("User Not Found with ID: " + treq.getUserid()));
+	        tmod.setUser(user);
+	    } else {
+	        throw new RuntimeException("User ID must not be null");
+	    }
 	}
 	
 	private void TMODtoTRES(TaskModel tmod, TaskResponseDTO tres) {
@@ -43,8 +46,12 @@ public class TaskService {
 		tres.setTaskname(tmod.getTaskname());
 		tres.setTaskdetails(tmod.getTaskdetails());
 		tres.setCompleted(tmod.getCompleted());
-		UserModel user = urepo.findById(tres.getUserid()).orElseThrow(()->new RuntimeException("User Not Found"));
-		tres.setUserid(user.getUserid());
+		UserModel user = tmod.getUser();
+	    if (user != null) {
+	        tres.setUserid(user.getUserid());
+	    } else {
+	        tres.setUserid(null);
+	    }
 	}
 	
 	public void addTask(TaskRequestDTO treq) {
@@ -60,15 +67,26 @@ public class TaskService {
 		return tres;
 	}
 	
-	public List<TaskResponseDTO> getAllTask(){
-		TaskResponseDTO tres = new TaskResponseDTO();
-		List<TaskResponseDTO> tresls = new ArrayList<>();
-		List<TaskModel> taskmodells = new ArrayList<>();
-		for(TaskModel tmod:taskmodells) {
+//	public List<TaskResponseDTO> getAllTask(){
+//		TaskResponseDTO tres = new TaskResponseDTO();
+//		List<TaskResponseDTO> tresls = new ArrayList<>();
+//		List<TaskModel> taskmodells = new ArrayList<>();
+//		for(TaskModel tmod:taskmodells) {
+//			TMODtoTRES(tmod,tres);
+//			tresls.add(tres);
+//		}
+//		return tresls;
+//	}
+	
+	public Page<TaskResponseDTO> getAllTask(Pageable pageable){
+		Page<TaskModel> taskpage = trepo.findAll(pageable);
+		List<TaskResponseDTO> dtoList = new ArrayList<>();
+		for(TaskModel tmod:taskpage.getContent()) {
+			TaskResponseDTO tres = new TaskResponseDTO();
 			TMODtoTRES(tmod,tres);
-			tresls.add(tres);
+			dtoList.add(tres);
 		}
-		return tresls;
+		return new PageImpl<>(dtoList,pageable,taskpage.getTotalElements());
 	}
 	
 	public void modifyTask(Long id,TaskRequestDTO treq) {
@@ -95,5 +113,4 @@ public class TaskService {
 	public void remove(Long id) {
 		trepo.deleteById(id);
 	}
-
 }
